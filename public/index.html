@@ -57,6 +57,18 @@ h2{font:400 clamp(34px,4.5vw,56px)/1.05 Georgia,serif;margin-bottom:20px;overflo
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);margin-top:80px;padding:24px 0 36px;font-size:11px;text-transform:uppercase}
 @media(max-width:760px){.wrap{padding:0 14px}.hero{padding:40px 0 34px}.grid{grid-template-columns:1fr 1fr;gap:28px 8px}.card h3{font-size:16px}.product{grid-template-columns:1fr;gap:12px}header nav{gap:14px;width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.switch{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.switch button{flex:1 1 220px;max-width:320px}
+.switch svg{display:block;width:100%;height:auto}
+.switch b{text-transform:uppercase;color:var(--red)}
+.cord{fill:none;stroke:#2b2b2e;stroke-width:9;stroke-linecap:round}
+:root[data-theme=dark] .cord{stroke:#55555a}
+.glow{fill:#ffa62b;opacity:0;filter:blur(18px);transition:opacity .45s}
+.rocker{transform-origin:160px 66px;transform:rotate(-11deg);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.dot{fill:#77777a;transition:fill .3s}
+[aria-pressed=true] .rocker{transform:rotate(11deg)}
+[aria-pressed=true] .glow{opacity:.55}
+[aria-pressed=true] .dot{fill:#ffb53d}
 </style>
 </head>
 <body>
@@ -77,7 +89,7 @@ const LAMPS = [
  {id:"taco",       name:"TACO",            price:1500},
  {id:"cult1",      name:"CULT #1",         price:2500,
   about:"• лампа LED [E27]\n• провід з вимикачем\n• регульована висота між акриловими кругами",
-  size:"~18 см", time:"3–7 днів",
+  size:"~18 см", time:"3–7 днів", sw:true, cord:"1 м",
   order:"Для замовлення — пишіть у Direct.\nНадішліть фото виробу або його назву, а також дані для відправки.\nЯкщо потрібна додаткова інформація чи індивідуальні деталі — усе можна уточнити перед оформленням.",
   ship:"• накладний платіж\n• або повна передплата"},
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800},
@@ -102,6 +114,7 @@ const cost = l => l.price ? l.price + " ₴" : "Скоро";
 const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="photos/${l.id}.jpg" alt="${l.name}" loading="lazy" onerror="this.remove()"></div><h3>${l.name}</h3><div>${cost(l)}</div></a>`;
 
 function show(){
+  clearInterval(swTimer);
   const h = location.hash.slice(1);
   const p = [...LAMPS, ...CLOCKS].find(l => l.id === h);
   const clocks = h === "clocks";
@@ -122,11 +135,29 @@ function show(){
   if(h === "lamps" || clocks) cat.scrollIntoView(); else scrollTo(0,0);
 }
 
+const switchBlock = p => `<div class="switch"><button type="button" id="sw" aria-pressed="false" aria-label="Увімкнути або вимкнути">
+  <svg viewBox="0 0 320 130" aria-hidden="true">
+    <circle class="glow" cx="160" cy="62" r="62"/>
+    <path class="cord" d="M0 92 C34 92 42 66 78 66 M242 66 C278 66 286 38 320 38"/>
+    <rect x="76" y="44" width="168" height="44" rx="17" fill="#1d1d1f" stroke="#77777a"/>
+    <rect x="132" y="48" width="56" height="28" rx="13" fill="#0a0a0b"/>
+    <g class="rocker"><rect x="138" y="38" width="44" height="28" rx="11" fill="#38383b" stroke="#8a8a8e"/><circle class="dot" cx="160" cy="49" r="3.5"/></g>
+  </svg></button>
+  <div><b id="swtext">Вимкнено</b><p>Вимикач на проводі.<br>Яскравість не регулюється.${p.cord ? "<br>Довжина проводу — " + p.cord + "." : ""}</p></div></div>`;
+let swTimer;
+function initSwitch(){
+  const b = document.getElementById("sw"); if(!b) return;
+  const flip = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);
+    document.getElementById("swtext").textContent = on ? "Увімкнено" : "Вимкнено"; };
+  b.onclick = () => { clearInterval(swTimer); flip(); };
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) swTimer = setInterval(flip, 2200);
+}
+
 function product(p){
   const ask = "Уточнюйте в Direct.";
   const tabs = [["Опис",p.about],["Замовлення",p.order],["Відправка",p.ship]];
   app.innerHTML = `<main class="product">
-    <div><div class="ph"><img id="big" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="thumbs" id="thumbs"></div></div>
+    <div><div class="ph"><img id="big" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="thumbs" id="thumbs"></div>${p.sw ? switchBlock(p) : ""}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
       <div class="spec">Ручна робота<br>Зроблено в Україні<br>Висота / діаметр: ${p.size || "уточнюйте в Direct"}${p.time ? "<br>Виготовлення: " + p.time : ""}</div>
       <div class="tabs">${tabs.map((t,i) => `<button type="button" class="${i?"":"on"}">${t[0]}</button>`).join("")}</div>
@@ -144,6 +175,7 @@ function product(p){
       box.appendChild(b); }); };
   for(let i = 1; i <= 8; i++){ const src = `photos/${p.id}${i > 1 ? "-" + i : ""}.jpg`, im = new Image();
     im.onload = () => { found[i-1] = src; draw(); }; im.src = src; }
+  initSwitch();
   scrollTo(0,0);
 }
 addEventListener("hashchange", show); show();

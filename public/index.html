@@ -79,13 +79,14 @@ body{font-size:14px}
 .order:hover{color:#fff}
 .eyebrow{opacity:1}
 header nav,.eyebrow,footer,.link{font-size:12px;font-weight:600}
+.cats h2{margin:0;font-size:34px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <a class="brand" href="#">VinylCult.</a>
-  <nav><a id="n-lamps" href="#lamps">Лампи</a><a id="n-clocks" href="#clocks">Годинники</a><a href="https://instagram.com/vinyl_cult">Інстаграм</a><button id="theme" type="button"></button></nav>
+  <nav><a id="n-lamps" href="#lamps">Лампи</a><a href="https://instagram.com/vinyl_cult">Інстаграм</a><button id="theme" type="button"></button></nav>
 </header>
 <div id="app"></div>
 <footer><span>© 2025 VINYLCULT</span><span>Ручна робота з України</span><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
@@ -96,22 +97,18 @@ header nav,.eyebrow,footer,.link{font-size:12px;font-weight:600}
    Порожні поля замінюються на «уточнюйте в Direct». */
 const LAMPS = [
  {id:"vinylcult",  name:"VINYLCULT",       price:1600},
- {id:"taco",       name:"TACO",            price:1500},
  {id:"cult1",      name:"CULT #1",         price:2500,
   about:"• лампа LED [E27]\n• провід з вимикачем\n• регульована висота між акриловими кругами",
   size:"~18 см", time:"3–7 днів", sw:true, cord:"1 м",
   order:"Для замовлення — пишіть у Direct.\nНадішліть фото виробу або його назву, а також дані для відправки.\nЯкщо потрібна додаткова інформація чи індивідуальні деталі — усе можна уточнити перед оформленням.",
   ship:"• накладний платіж\n• або повна передплата"},
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800},
- {id:"power",      name:"POWER",           price:1500},
  {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300},
+ {id:"taco",       name:"TACO",            price:1500},
  {id:"sculpt4",    name:"SCULPTCULT #4",   price:1600},
  {id:"sculpt5",    name:"SCULPTCULT #5",   price:1600},
- {id:"vertical",   name:"VERTICAL",        price:2300},
 ];
 // Поля для лампи (необов'язкові): about:"", size:"", time:"", order:"", ship:""
-// Годинники: замініть name і price, фото назвіть clock1.jpg ... (price:0 = «Скоро»)
-const CLOCKS = [1,2,3].map(n => ({id:"clock"+n, name:"Годинник "+n, price:0}));
 /* ===== КОД САЙТУ ===== */
 const DM = "https://ig.me/m/vinyl_cult";
 const app = document.getElementById("app"), root = document.documentElement, tb = document.getElementById("theme");
@@ -126,23 +123,20 @@ const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="pho
 function show(){
   clearInterval(swTimer);
   const h = location.hash.slice(1);
-  const p = [...LAMPS, ...CLOCKS].find(l => l.id === h);
-  const clocks = h === "clocks";
+  const p = LAMPS.find(l => l.id === h);
   document.getElementById("n-lamps").className = h === "lamps" ? "on" : "";
-  document.getElementById("n-clocks").className = clocks ? "on" : "";
   if(p) return product(p);
-  const list = clocks ? CLOCKS : LAMPS;
   app.innerHTML = `<main>
     <section class="hero"><div class="eyebrow">Ручна робота / Україна</div>
       <h1>Речі з<span>характером.</span></h1>
       <div class="herofoot"><p>Предмети інтер’єру, світло та речі з власною історією.</p><button class="link" id="go" type="button">Дивитися каталог ↓</button></div></section>
     <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
-    <div class="cats" id="catalog"><div><a class="${clocks?"":"on"}" href="#lamps">Лампи</a><a class="${clocks?"on":""}" href="#clocks">Годинники</a></div><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
-    ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<p>Годинники скоро з’являться на сайті. <a class="link" href="${DM}">Запитати в Direct</a></p>`}
+    <div class="cats" id="catalog"><h2>Лампи</h2><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
+    <div class="grid">${LAMPS.map(card).join("")}</div>
   </main>`;
   const cat = document.getElementById("catalog");
   document.getElementById("go").onclick = () => cat.scrollIntoView({behavior:"smooth"});
-  if(h === "lamps" || clocks) cat.scrollIntoView(); else scrollTo(0,0);
+  if(h === "lamps") cat.scrollIntoView(); else scrollTo(0,0);
 }
 
 const switchBlock = p => `<div class="switch"><button type="button" id="sw" aria-pressed="false" aria-label="Увімкнути або вимкнути">

@@ -1,0 +1,4 @@
+Головне фото: taco.jpg
+Додаткові: taco-2.jpg, taco-3.jpg ... (до 8)
+Так само для інших ламп: vinylcult, cult1, tripodlight, power, bruht, sculpt4, sculpt5, vertical
+Банер: banner.jpg

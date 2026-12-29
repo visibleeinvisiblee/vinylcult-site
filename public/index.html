@@ -75,7 +75,11 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border
 const LAMPS = [
  {id:"vinylcult",  name:"VINYLCULT",       price:1600},
  {id:"taco",       name:"TACO",            price:1500},
- {id:"cult1",      name:"CULT #1",         price:2500},
+ {id:"cult1",      name:"CULT #1",         price:2500,
+  about:"• лампа LED [E27]\n• провід з вимикачем\n• регульована висота між акриловими кругами",
+  size:"~18 см", time:"3–7 днів",
+  order:"Для замовлення — пишіть у Direct.\nНадішліть фото виробу або його назву, а також дані для відправки.\nЯкщо потрібна додаткова інформація чи індивідуальні деталі — усе можна уточнити перед оформленням.",
+  ship:"• накладний платіж\n• або повна передплата"},
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800},
  {id:"power",      name:"POWER",           price:1500},
  {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300},
@@ -83,7 +87,7 @@ const LAMPS = [
  {id:"sculpt5",    name:"SCULPTCULT #5",   price:1600},
  {id:"vertical",   name:"VERTICAL",        price:2300},
 ];
-// Поля для лампи (необов'язкові): size:"", material:"", about:"", care:""
+// Поля для лампи (необов'язкові): about:"", size:"", time:"", order:"", ship:""
 // Годинники: замініть name і price, фото назвіть clock1.jpg ... (price:0 = «Скоро»)
 const CLOCKS = [1,2,3].map(n => ({id:"clock"+n, name:"Годинник "+n, price:0}));
 /* ===== КОД САЙТУ ===== */
@@ -120,11 +124,11 @@ function show(){
 
 function product(p){
   const ask = "Уточнюйте в Direct.";
-  const tabs = [["Опис",p.about],["Догляд",p.care],["Матеріали",p.material]];
+  const tabs = [["Опис",p.about],["Замовлення",p.order],["Відправка",p.ship]];
   app.innerHTML = `<main class="product">
     <div><div class="ph"><img id="big" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="thumbs" id="thumbs"></div></div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
-      <div class="spec">Ручна робота<br>Зроблено в Україні<br>Розмір: ${p.size || "уточнюйте в Direct"}</div>
+      <div class="spec">Ручна робота<br>Зроблено в Україні<br>Висота / діаметр: ${p.size || "уточнюйте в Direct"}${p.time ? "<br>Виготовлення: " + p.time : ""}</div>
       <div class="tabs">${tabs.map((t,i) => `<button type="button" class="${i?"":"on"}">${t[0]}</button>`).join("")}</div>
       <div id="tabbox"><div class="tabtext">${tabs[0][1] || ask}</div></div>
       <a class="order" href="${DM}">Замовити в Direct</a></div></main>`;

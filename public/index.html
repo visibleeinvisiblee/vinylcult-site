@@ -63,12 +63,22 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border
 .switch b{text-transform:uppercase;color:var(--red)}
 .cord{fill:none;stroke:#2b2b2e;stroke-width:9;stroke-linecap:round}
 :root[data-theme=dark] .cord{stroke:#55555a}
-.glow{fill:#ffa62b;opacity:0;filter:blur(18px);transition:opacity .45s}
+.glow{fill:url(#g);opacity:0;transition:opacity .45s}
 .rocker{transform-origin:160px 66px;transform:rotate(-11deg);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
 .dot{fill:#77777a;transition:fill .3s}
 [aria-pressed=true] .rocker{transform:rotate(11deg)}
-[aria-pressed=true] .glow{opacity:.55}
+[aria-pressed=true] .glow{opacity:.9}
 [aria-pressed=true] .dot{fill:#ffb53d}
+.switch button{outline:0;-webkit-tap-highlight-color:transparent}
+.switch button:focus-visible{text-decoration:underline}
+.switch button:focus-visible .rocker rect{stroke:var(--red);stroke-width:3}
+body{font-size:14px}
+.info,.switch b,.card div{color:var(--fg)}
+.info h2,.info .price,.spec,.tabtext{color:var(--fg)}
+.tabs button:not(.on),.order{color:var(--fg)}
+.order:hover{color:#fff}
+.eyebrow{opacity:1}
+header nav,.eyebrow,footer,.link{font-size:12px;font-weight:600}
 </style>
 </head>
 <body>
@@ -137,7 +147,7 @@ function show(){
 
 const switchBlock = p => `<div class="switch"><button type="button" id="sw" aria-pressed="false" aria-label="Увімкнути або вимкнути">
   <svg viewBox="0 0 320 130" aria-hidden="true">
-    <circle class="glow" cx="160" cy="62" r="62"/>
+    <defs><radialGradient id="g"><stop offset="0" stop-color="#ffa62b" stop-opacity=".9"/><stop offset=".55" stop-color="#ffa62b" stop-opacity=".35"/><stop offset="1" stop-color="#ffa62b" stop-opacity="0"/></radialGradient></defs><ellipse class="glow" cx="160" cy="65" rx="130" ry="65"/>
     <path class="cord" d="M0 92 C34 92 42 66 78 66 M242 66 C278 66 286 38 320 38"/>
     <rect x="76" y="44" width="168" height="44" rx="17" fill="#1d1d1f" stroke="#77777a"/>
     <rect x="132" y="48" width="56" height="28" rx="13" fill="#0a0a0b"/>

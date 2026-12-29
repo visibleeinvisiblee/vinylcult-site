@@ -80,6 +80,19 @@ body{font-size:14px}
 .eyebrow{opacity:1}
 header nav,.eyebrow,footer,.link{font-size:12px;font-weight:600}
 .cats h2{margin:0;font-size:34px}
+.slides img{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.slides img.on{opacity:1}
+.dots{display:flex;justify-content:center;min-height:34px}
+.dots button{width:30px;height:34px;display:grid;place-items:center}
+.dots button::after{content:"";width:16px;height:2px;background:var(--fg);opacity:.25;transition:.4s}
+.dots button.on::after{opacity:1;background:var(--red)}
+.switch{flex-direction:column;justify-content:center;text-align:center;gap:6px;margin:8px 0 28px;padding:22px 0}
+.switch button{flex:none;width:100%;max-width:320px}
+.low{display:block;width:100%;height:auto;margin-top:14px}
+@media(min-width:761px){.product>.info{position:sticky;top:20px}}
+.bar{display:none}
+@media(max-width:760px){main.product{animation-name:fade}.product~*{display:none}.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);font-size:13px;line-height:1.35}.bar a{background:var(--red);color:#fff;padding:12px 22px;text-transform:uppercase}body:has(.bar) footer{padding-bottom:96px}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -99,7 +112,7 @@ const LAMPS = [
  {id:"vinylcult",  name:"VINYLCULT",       price:1600},
  {id:"cult1",      name:"CULT #1",         price:2500,
   about:"• лампа LED [E27]\n• провід з вимикачем\n• регульована висота між акриловими кругами",
-  size:"~18 см", time:"3–7 днів", sw:true, cord:"1 м",
+  size:"~18 см", time:"3–7 днів", sw:true, cord:"1 м", low:3,
   order:"Для замовлення — пишіть у Direct.\nНадішліть фото виробу або його назву, а також дані для відправки.\nЯкщо потрібна додаткова інформація чи індивідуальні деталі — усе можна уточнити перед оформленням.",
   ship:"• накладний платіж\n• або повна передплата"},
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800},
@@ -121,6 +134,7 @@ const cost = l => l.price ? l.price + " ₴" : "Скоро";
 const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="photos/${l.id}.jpg" alt="${l.name}" loading="lazy" onerror="this.remove()"></div><h3>${l.name}</h3><div>${cost(l)}</div></a>`;
 
 function show(){
+  clearInterval(slideTimer);
   clearInterval(swTimer);
   const h = location.hash.slice(1);
   const p = LAMPS.find(l => l.id === h);
@@ -157,28 +171,37 @@ function initSwitch(){
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches) swTimer = setInterval(flip, 2200);
 }
 
+let slideTimer;
+function initSlides(p){
+  const box = document.getElementById("slides"), dots = document.getElementById("dots"), found = [];
+  let cur = 0, imgs = [], auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const go = i => { cur = i; imgs.forEach((im,k) => im.classList.toggle("on", k === i)); [...dots.children].forEach((d,k) => d.classList.toggle("on", k === i)); };
+  const play = () => { clearInterval(slideTimer); if(auto && imgs.length > 1) slideTimer = setInterval(() => go((cur + 1) % imgs.length), 3500); };
+  const build = () => { if(!box.isConnected) return; const list = found.filter(Boolean); if(list.length < 2) return;
+    box.innerHTML = list.map(src => `<img src="${src}" alt="${p.name}">`).join(""); imgs = [...box.children];
+    dots.innerHTML = list.map((_,i) => `<button type="button" aria-label="Фото ${i+1}"></button>`).join("");
+    [...dots.children].forEach((d,i) => d.onclick = () => { go(i); play(); }); go(cur < list.length ? cur : 0); play(); };
+  for(let i = 1; i <= 8; i++){ const src = `photos/${p.id}${i > 1 ? "-" + i : ""}.jpg`, im = new Image();
+    im.onload = () => { found[i-1] = src; build(); }; im.src = src; }
+}
+
 function product(p){
   const ask = "Уточнюйте в Direct.";
   const tabs = [["Опис",p.about],["Замовлення",p.order],["Відправка",p.ship]];
   app.innerHTML = `<main class="product">
-    <div><div class="ph"><img id="big" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="thumbs" id="thumbs"></div>${p.sw ? switchBlock(p) : ""}</div>
+    <div class="gallery"><div class="ph slides" id="slides"><img class="on" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="dots" id="dots"></div>
+    ${p.sw ? switchBlock(p) : ""}
+    ${Array.from({length:p.low||0},(_,i) => `<img class="low" src="photos/${p.id}-low${i+1}.jpg" alt="${p.name}, фото в інтер’єрі" loading="lazy">`).join("")}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
       <div class="spec">Ручна робота<br>Зроблено в Україні<br>Висота / діаметр: ${p.size || "уточнюйте в Direct"}${p.time ? "<br>Виготовлення: " + p.time : ""}</div>
       <div class="tabs">${tabs.map((t,i) => `<button type="button" class="${i?"":"on"}">${t[0]}</button>`).join("")}</div>
       <div id="tabbox"><div class="tabtext">${tabs[0][1] || ask}</div></div>
-      <a class="order" href="${DM}">Замовити в Direct</a></div></main>`;
+      <a class="order" href="${DM}">Замовити в Direct</a></div>
+    <div class="bar"><span><b>${p.name}</b><br>${cost(p)}</span><a href="${DM}">Замовити</a></div></main>`;
   const btns = [...app.querySelectorAll(".tabs button")];
   btns.forEach((b,i) => b.onclick = () => { btns.forEach(x => x.classList.toggle("on", x === b));
     document.getElementById("tabbox").innerHTML = `<div class="tabtext">${tabs[i][1] || ask}</div>`; });
-  const big = document.getElementById("big"), box = document.getElementById("thumbs");
-  const found = [];
-  const draw = () => { box.innerHTML = ""; if(found.filter(Boolean).length < 2) return;
-    found.forEach(src => { if(!src) return; const b = document.createElement("button"); b.type = "button";
-      b.className = big.getAttribute("src") === src ? "on" : ""; b.innerHTML = `<img src="${src}" alt="">`;
-      b.onclick = () => { big.style.opacity = 0; setTimeout(() => { big.src = src; big.style.opacity = 1; draw(); }, 250); };
-      box.appendChild(b); }); };
-  for(let i = 1; i <= 8; i++){ const src = `photos/${p.id}${i > 1 ? "-" + i : ""}.jpg`, im = new Image();
-    im.onload = () => { found[i-1] = src; draw(); }; im.src = src; }
+  initSlides(p);
   initSwitch();
   scrollTo(0,0);
 }

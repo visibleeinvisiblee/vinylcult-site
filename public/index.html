@@ -122,6 +122,19 @@ header nav{justify-self:end}
 a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:0}
 a,button{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.grid{gap:28px 8px}.grid .ph{aspect-ratio:4/5}.brand{font-size:19px}.mark img{width:44px;height:44px}header nav{grid-column:1/-1;width:100%;justify-content:space-between}}
+.tostore{display:flex;justify-content:flex-end;padding:28px 0}
+.tostore a{border:1px solid var(--fg);padding:12px 30px;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;transition:.3s}
+.tostore a:hover{background:var(--red);border-color:var(--red);color:#fff}
+.group{font:400 30px Georgia,serif;margin:48px 0 22px}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:64px clamp(24px,9vw,130px);padding:0 clamp(0px,6vw,96px)}
+.shop .card h3,.shop .card div:not(.ph){margin:0}
+.shop .card{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:end;column-gap:10px;border-bottom:1px solid var(--fg);padding-bottom:12px}
+.shop .card .ph{grid-column:1/-1;aspect-ratio:4/5;margin-bottom:18px}
+.shop .card h3{font:700 14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.product>.back{grid-column:1/-1;justify-self:start}
+.brand:focus,.mark:focus{outline:0}
+.brand:focus-visible{text-decoration:underline}
+@media(max-width:760px){.shop{grid-template-columns:1fr 1fr;gap:30px 10px;padding:0}.shop .card{grid-template-columns:1fr;border-bottom:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -129,10 +142,10 @@ a,button{-webkit-tap-highlight-color:transparent}
 <header>
   <a class="mark" href="#" aria-label="На головну"><img src="photos/logo.png" alt="Логотип VinylCult"></a>
   <a class="brand" href="#">VINYLCULT</a>
-  <nav><a id="n-lamps" href="#lamps">Лампи</a><a href="https://instagram.com/vinyl_cult">Інстаграм</a><button id="theme" type="button"></button></nav>
+  <nav><a href="https://instagram.com/vinyl_cult">Інстаграм</a><a href="https://www.threads.com/@vinyl_cult">Тредс</a><button id="theme" type="button"></button></nav>
 </header>
 <div id="app"></div>
-<footer><span>© 2025 VINYLCULT</span><span>Ручна робота з України</span><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
+<footer><span>© 2025 VINYLCULT</span><a href="#shop">Магазин</a><span>Ручна робота з України</span><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
 </div>
 <script>
 /* ===== ТУТ РЕДАГУЮТЬСЯ ТОВАРИ =====
@@ -148,7 +161,13 @@ const LAMPS = [
  {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300},
  {id:"taco",       name:"TACO",            price:1500},
 ];
-// Поля для лампи (необов'язкові): story, material, temp, bulb, size, time, cord, extra (текст у лапках)
+// Поля товару (необов'язкові): story, material, temp, bulb, size, time, cord, extra (текст у лапках)
+// Рамки й годинники: замініть name і price; фото назвіть frame1.jpg / clock1.jpg (price:0 = «Скоро»)
+const FRAMES = [1,2,3].map(n => ({id:"frame"+n, name:"Рамка "+n, price:0, cat:"Рамка"}));
+const CLOCKS = [1,2,3].map(n => ({id:"clock"+n, name:"Годинник "+n, price:0, cat:"Годинник"}));
+const ALL = [...LAMPS, ...FRAMES, ...CLOCKS];
+// Популярне на головній (у цьому порядку)
+const POPULAR = ["cult1","frame1","tripodlight","vinylcult"];
 /* ===== КОД САЙТУ ===== */
 const DM = "https://ig.me/m/vinyl_cult";
 const app = document.getElementById("app"), root = document.documentElement, tb = document.getElementById("theme");
@@ -160,22 +179,22 @@ tb.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
 const cost = l => l.price ? l.price + " ₴" : "Скоро";
 const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="photos/${l.id}.jpg" alt="${l.name}" loading="lazy" onerror="this.remove()"></div><h3>${l.name}</h3><div>${cost(l)}</div></a>`;
 
+const group = (title, list) => `<h2 class="group">${title}</h2><div class="shop">${list.map(card).join("")}</div>`;
 function show(){
   clearInterval(slideTimer);
   clearInterval(swTimer);
   const h = location.hash.slice(1);
-  const p = LAMPS.find(l => l.id === h);
-  document.getElementById("n-lamps").className = h === "lamps" ? "on" : "";
+  const p = ALL.find(l => l.id === h);
   if(p) return product(p);
-  app.innerHTML = `<main>
-    <div class="intro"><p>Предмети інтер’єру, світло та речі з власною історією.</p><button class="link" id="go" type="button">Дивитися каталог ↓</button></div>
-    <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
-    <div class="cats" id="catalog"><h2>Лампи</h2><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
-    <div class="grid">${LAMPS.map(card).join("")}</div>
-  </main>`;
-  const cat = document.getElementById("catalog");
-  document.getElementById("go").onclick = () => cat.scrollIntoView({behavior:"smooth"});
-  if(h === "lamps") cat.scrollIntoView(); else scrollTo(0,0);
+  app.innerHTML = h === "shop"
+    ? `<main><div class="intro"><a class="link" href="#">← Головна</a><span class="eyebrow">Магазин</span></div>
+        ${group("Лампи", LAMPS)}${group("Рамки", FRAMES)}${group("Годинники", CLOCKS)}</main>`
+    : `<main><div class="intro"><p>Предмети інтер’єру, світло та речі з власною історією.</p><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
+        <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
+        <div class="tostore"><a href="#shop">Магазин →</a></div>
+        <div class="grid">${POPULAR.map(id => ALL.find(l => l.id === id)).map(card).join("")}</div>
+        <div class="tostore"><a href="#shop">Весь асортимент →</a></div></main>`;
+  scrollTo(0,0);
 }
 
 const switchBlock = p => `<div class="switch"><button type="button" id="sw" aria-pressed="false" aria-label="Увімкнути або вимкнути">
@@ -211,12 +230,13 @@ function initSlides(p){
 
 function product(p){
   app.innerHTML = `<main class="product">
+    <a class="link back" href="#shop">← Магазин</a>
     <div class="gallery"><div class="ph slides" id="slides"><img class="on" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="dots" id="dots"></div>
     ${p.sw ? switchBlock(p) : ""}
     ${Array.from({length:p.low||0},(_,i) => `<img class="low" src="photos/${p.id}-low${i+1}.jpg" alt="${p.name}, фото в інтер’єрі" loading="lazy">`).join("")}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
       ${p.story ? `<p class="story">${p.story}</p>` : ""}
-      <dl class="specs">${[["Категорія","Настільна лампа"],["Матеріал",p.material],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + ", з вимикачем" : ""],["Яскравість",p.sw ? "Не регулюється" : ""],["Виготовлення",p.time]]
+      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + ", з вимикачем" : ""],["Яскравість",p.sw ? "Не регулюється" : ""],["Виготовлення",p.time]]
         .filter(r => r[1]).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
       ${p.extra ? `<p>${p.extra}</p>` : ""}
       <section class="ship"><h4>Відправка</h4><p>Нова пошта: накладний платіж або повна передплата.</p><p>Також відправляємо за кордон.</p><p>Зверніть увагу: податки та відповідні мита оплачує покупець.</p></section>

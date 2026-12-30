@@ -144,6 +144,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 .tex-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 2px;color:var(--fg);font:700 13px monospace;letter-spacing:.14em;cursor:pointer;transition:border-color .3s,color .3s}
 .tex-tabs button.on{border-color:var(--red);color:var(--red)}
 .tex p{margin:12px 0 0;min-height:1.6em}
+.grid .ph img.x{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.grid .ph img.x.on{opacity:1}
 </style>
 </head>
 <body>
@@ -175,7 +177,7 @@ const LAMPS = [
 const FRAMES = [
  {id:"magnetic", name:"MAGNETIC MEMORY", price:600, cat:"Рамка",
   story:"Мінімалістична конструкція з металевою основою та магнітним кріпленням дозволяє легко змінювати фотографії, постери, листівки та інші улюблені зображення.",
-  material:"Металева основа", formats:"A4 та A5", colors:"Чорний та червоний", set:"Магніт для кріплення", time:"2–3 дні", tex:true, low:1},
+  material:"Металева основа", formats:"A4 та A5", colors:"Чорний та червоний", set:"Магніт для кріплення", time:"2–3 дні", tex:true, low:3},
 ];
 const CLOCKS = [1,2,3].map(n => ({id:"clock"+n, name:"Годинник "+n, price:0, cat:"Годинник"}));
 const ALL = [...LAMPS, ...FRAMES, ...CLOCKS];
@@ -193,7 +195,28 @@ const cost = l => l.price ? l.price + " ₴" : "Скоро";
 const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="photos/${l.id}.jpg" alt="${l.name}" loading="lazy" onerror="this.remove()"></div><h3>${l.name}</h3><div>${cost(l)}</div></a>`;
 
 const group = (title, list) => `<h2 class="group">${title}</h2><div class="shop">${list.map(card).join("")}</div>`;
+// Плавна зміна фото в картках на головній (беруться {id}-2.jpg … {id}-8.jpg)
+let cardTimers = [];
+function initCards(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  app.querySelectorAll(".grid .card").forEach((c,n) => {
+    const box = c.querySelector(".ph"), id = c.getAttribute("href").slice(1), found = [];
+    let left = 7, cur = 0;
+    const done = () => {
+      if(--left || !box.isConnected) return;
+      const extra = found.filter(Boolean); if(!extra.length) return;
+      extra.forEach(im => { im.className = "x"; box.appendChild(im); });
+      cardTimers.push(setTimeout(() => {
+        const next = () => { cur = (cur + 1) % (extra.length + 1); extra.forEach((im,k) => im.classList.toggle("on", k === cur - 1)); };
+        next(); cardTimers.push(setInterval(next, 3500));
+      }, 2000 + n * 700));
+    };
+    for(let i = 2; i <= 8; i++){ const im = new Image(); im.alt = "";
+      im.onload = () => { found[i-2] = im; done(); }; im.onerror = done; im.src = `photos/${id}-${i}.jpg`; }
+  });
+}
 function show(){
+  cardTimers.forEach(clearTimeout); cardTimers = [];
   clearInterval(slideTimer);
   clearInterval(swTimer);
   clearInterval(texTimer);
@@ -208,6 +231,7 @@ function show(){
         <div class="tostore"><a href="#shop">Магазин →</a></div>
         <div class="grid">${POPULAR.map(id => ALL.find(l => l.id === id)).map(card).join("")}</div>
         <div class="tostore"><a href="#shop">Весь асортимент →</a></div></main>`;
+  initCards();
   scrollTo(0,0);
 }
 

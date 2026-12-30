@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="photos/logo.png">
 <title>VINYLCULT — лампи з вінілу</title>
 <style>
-:root{--bg:#f0f0e8;--fg:#111;--red:#d92b2b;--line:#11111126;--ph:#e2e2da}
+:root{--bg:#ffffff;--fg:#111;--red:#d92b2b;--line:#11111126;--ph:#f3f3f3}
 :root[data-theme=dark]{--bg:#0d0d0d;--fg:#eeeee6;--red:#ef3b36;--line:#ffffff24;--ph:#1c1c1c}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font:13px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;transition:background .4s,color .4s}
@@ -103,6 +104,12 @@ header nav,.eyebrow,footer,.link{font-size:12px;font-weight:600}
 .ship p{margin-bottom:6px}
 .info .order{border:1px solid var(--fg);padding:20px;margin-top:28px}
 .info .order:hover{background:var(--red);border-color:var(--red)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 0 40px}
+.logo{width:clamp(120px,16vw,180px);height:auto;border-radius:50%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.logo:hover{transform:rotate(360deg)}
+.hero h1{font-weight:800;font-size:clamp(46px,12.5vw,170px);letter-spacing:-.045em;line-height:1;margin:28px 0 30px}
+.herofoot{width:100%;text-align:left;border-top:1px solid var(--fg);padding-top:16px;align-items:center}
+.herofoot p{max-width:none}
 </style>
 </head>
 <body>
@@ -150,8 +157,8 @@ function show(){
   document.getElementById("n-lamps").className = h === "lamps" ? "on" : "";
   if(p) return product(p);
   app.innerHTML = `<main>
-    <section class="hero"><div class="eyebrow">Ручна робота / Україна</div>
-      <h1>Речі з<span>характером.</span></h1>
+    <section class="hero"><img class="logo" src="photos/logo.png" alt="Логотип VinylCult">
+      <h1>VINYLCULT</h1>
       <div class="herofoot"><p>Предмети інтер’єру, світло та речі з власною історією.</p><button class="link" id="go" type="button">Дивитися каталог ↓</button></div></section>
     <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
     <div class="cats" id="catalog"><h2>Лампи</h2><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
@@ -170,12 +177,11 @@ const switchBlock = p => `<div class="switch"><button type="button" id="sw" aria
     <rect x="132" y="48" width="56" height="28" rx="13" fill="#0a0a0b"/>
     <g class="rocker"><rect x="138" y="38" width="44" height="28" rx="11" fill="#38383b" stroke="#8a8a8e"/><circle class="dot" cx="160" cy="49" r="3.5"/></g>
   </svg></button>
-  <div><b id="swtext">Вимкнено</b><p>Вимикач на проводі.<br>Яскравість не регулюється.${p.cord ? "<br>Довжина проводу — " + p.cord + "." : ""}</p></div></div>`;
+  <b>Вимикач</b></div>`;
 let swTimer;
 function initSwitch(){
   const b = document.getElementById("sw"); if(!b) return;
-  const flip = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on);
-    document.getElementById("swtext").textContent = on ? "Увімкнено" : "Вимкнено"; };
+  const flip = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); };
   b.onclick = () => { clearInterval(swTimer); flip(); };
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches) swTimer = setInterval(flip, 2200);
 }

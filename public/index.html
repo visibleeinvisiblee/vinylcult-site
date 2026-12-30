@@ -135,6 +135,15 @@ a,button{-webkit-tap-highlight-color:transparent}
 .brand:focus,.mark:focus{outline:0}
 .brand:focus-visible{text-decoration:underline}
 @media(max-width:760px){.shop{grid-template-columns:1fr 1fr;gap:30px 10px;padding:0}.shop .card{grid-template-columns:1fr;border-bottom:1px solid var(--line)}}
+.tex{text-align:center;margin:24px 0 28px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tex>b{text-transform:uppercase;color:var(--red)}
+.tex-view{position:relative;max-width:360px;aspect-ratio:1;margin:16px auto;overflow:hidden;background:var(--ph)}
+.tex-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .9s ease,transform 2.6s ease}
+.tex-view img.on{opacity:1;transform:scale(1)}
+.tex-tabs{display:flex;justify-content:center;gap:28px}
+.tex-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 2px;color:var(--fg);font:700 13px monospace;letter-spacing:.14em;cursor:pointer;transition:border-color .3s,color .3s}
+.tex-tabs button.on{border-color:var(--red);color:var(--red)}
+.tex p{margin:12px 0 0;min-height:1.6em}
 </style>
 </head>
 <body>
@@ -162,12 +171,16 @@ const LAMPS = [
  {id:"taco",       name:"TACO",            price:1500},
 ];
 // Поля товару (необов'язкові): story, material, temp, bulb, size, time, cord, extra (текст у лапках)
-// Рамки й годинники: замініть name і price; фото назвіть frame1.jpg / clock1.jpg (price:0 = «Скоро»)
-const FRAMES = [1,2,3].map(n => ({id:"frame"+n, name:"Рамка "+n, price:0, cat:"Рамка"}));
+// Годинники: замініть name і price; фото назвіть clock1.jpg (price:0 = «Скоро»)
+const FRAMES = [
+ {id:"magnetic", name:"MAGNETIC MEMORY", price:600, cat:"Рамка",
+  story:"Мінімалістична конструкція з металевою основою та магнітним кріпленням дозволяє легко змінювати фотографії, постери, листівки та інші улюблені зображення.",
+  material:"Металева основа", formats:"A4 та A5", colors:"Чорний та червоний", set:"Магніт для кріплення", time:"2–3 дні", tex:true, low:1},
+];
 const CLOCKS = [1,2,3].map(n => ({id:"clock"+n, name:"Годинник "+n, price:0, cat:"Годинник"}));
 const ALL = [...LAMPS, ...FRAMES, ...CLOCKS];
 // Популярне на головній (у цьому порядку)
-const POPULAR = ["cult1","frame1","tripodlight","vinylcult"];
+const POPULAR = ["cult1","magnetic","tripodlight","vinylcult"];
 /* ===== КОД САЙТУ ===== */
 const DM = "https://ig.me/m/vinyl_cult";
 const app = document.getElementById("app"), root = document.documentElement, tb = document.getElementById("theme");
@@ -183,6 +196,7 @@ const group = (title, list) => `<h2 class="group">${title}</h2><div class="shop"
 function show(){
   clearInterval(slideTimer);
   clearInterval(swTimer);
+  clearInterval(texTimer);
   const h = location.hash.slice(1);
   const p = ALL.find(l => l.id === h);
   if(p) return product(p);
@@ -214,6 +228,22 @@ function initSwitch(){
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches) swTimer = setInterval(flip, 2200);
 }
 
+const TEXTURES = [["flat","FLAT","Гладка, мінімалістична поверхня"],["wood","WOOD","Текстура під дерево"],["step","STEP","Рельєфна поверхня зі сходинками"]];
+const texBlock = p => `<div class="tex"><b>Варіанти текстури</b>
+  <div class="tex-view" id="tex">${TEXTURES.map(([k,n],i) => `<img class="${i ? "" : "on"}" src="photos/tex-${k}.jpg" alt="Текстура ${n}">`).join("")}</div>
+  <div class="tex-tabs" id="tex-tabs">${TEXTURES.map(([,n],i) => `<button type="button" class="${i ? "" : "on"}" aria-pressed="${!i}">${n}</button>`).join("")}</div>
+  <p id="tex-text">${TEXTURES[0][2]}</p></div>`;
+let texTimer;
+function initTex(){
+  const view = document.getElementById("tex"); if(!view) return;
+  const tabs = [...document.getElementById("tex-tabs").children], text = document.getElementById("tex-text");
+  let cur = 0;
+  const go = i => { cur = i; [...view.children].forEach((im,k) => im.classList.toggle("on", k === i));
+    tabs.forEach((t,k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-pressed", k === i); }); text.textContent = TEXTURES[i][2]; };
+  tabs.forEach((t,i) => t.onclick = () => { clearInterval(texTimer); go(i); });
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) texTimer = setInterval(() => go((cur + 1) % TEXTURES.length), 2600);
+}
+
 let slideTimer;
 function initSlides(p){
   const box = document.getElementById("slides"), dots = document.getElementById("dots"), found = [];
@@ -233,10 +263,11 @@ function product(p){
     <a class="link back" href="#shop">← Магазин</a>
     <div class="gallery"><div class="ph slides" id="slides"><img class="on" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="dots" id="dots"></div>
     ${p.sw ? switchBlock(p) : ""}
+    ${p.tex ? texBlock(p) : ""}
     ${Array.from({length:p.low||0},(_,i) => `<img class="low" src="photos/${p.id}-low${i+1}.jpg" alt="${p.name}, фото в інтер’єрі" loading="lazy">`).join("")}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
       ${p.story ? `<p class="story">${p.story}</p>` : ""}
-      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + ", з вимикачем" : ""],["Яскравість",p.sw ? "Не регулюється" : ""],["Виготовлення",p.time]]
+      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + ", з вимикачем" : ""],["Яскравість",p.sw ? "Не регулюється" : ""],["Виготовлення",p.time]]
         .filter(r => r[1]).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
       ${p.extra ? `<p>${p.extra}</p>` : ""}
       <section class="ship"><h4>Відправка</h4><p>Нова пошта: накладний платіж або повна передплата.</p><p>Також відправляємо за кордон.</p><p>Зверніть увагу: податки та відповідні мита оплачує покупець.</p></section>
@@ -244,6 +275,7 @@ function product(p){
     <div class="bar"><span><b>${p.name}</b><br>${cost(p)}</span><a href="${DM}">Замовити</a></div></main>`;
   initSlides(p);
   initSwitch();
+  initTex();
   scrollTo(0,0);
 }
 addEventListener("hashchange", show); show();

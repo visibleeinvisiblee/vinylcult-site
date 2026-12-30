@@ -146,6 +146,15 @@ a,button{-webkit-tap-highlight-color:transparent}
 .tex p{margin:12px 0 0;min-height:1.6em}
 .grid .ph img.x{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .grid .ph img.x.on{opacity:1}
+.dim{text-align:center;margin:8px 0 28px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dim>b{text-transform:uppercase;color:var(--red)}
+.dim-view{max-width:360px;aspect-ratio:1;margin:16px auto;overflow:hidden;background:#000}
+.dim-view img{display:block;width:100%;height:100%;object-fit:cover}
+#knob{display:block;width:170px;height:170px;margin:0 auto;cursor:grab;touch-action:none;user-select:none}
+#knob:active{cursor:grabbing}
+.dim output{display:block;margin:6px 0;font-weight:700;font-size:20px}
+.dim input{width:min(260px,80%);accent-color:var(--red)}
+.dim p{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -168,7 +177,9 @@ const LAMPS = [
   story:"CULT #1 — це світло, розкладене на шари. Три акрилові кола на металевих стійках, а в центрі — тепла куля. Коли лампа увімкнена, краї акрилу світяться, а навколо з’являється м’яке помаранчеве сяйво.",
   material:"Акрил", temp:"2700K", bulb:"LED, цоколь E27", size:"~18 см", time:"3–7 днів", sw:true, cord:"1 м", low:3,
   extra:"Висоту між акриловими кругами можна регулювати."},
- {id:"tripodlight",name:"TRIPODLIGHT",     price:1800},
+ {id:"tripodlight",name:"TRIPODLIGHT",     price:1800,
+  story:"TRIPODLIGHT — це вінілові диски на тринозі, а між ними — лампа Едісона. Тепле світло можна зробити яскравим для вечора або приглушити до ледь помітного.",
+  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~25 см", time:"3–7 днів", cord:"1 м", dim:true, rec:"70–80%", low:4},
  {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300},
  {id:"taco",       name:"TACO",            price:1500},
 ];
@@ -220,6 +231,7 @@ function show(){
   clearInterval(slideTimer);
   clearInterval(swTimer);
   clearInterval(texTimer);
+  cancelAnimationFrame(dimFrame);
   const h = location.hash.slice(1);
   const p = ALL.find(l => l.id === h);
   if(p) return product(p);
@@ -268,6 +280,38 @@ function initTex(){
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches) texTimer = setInterval(() => go((cur + 1) % TEXTURES.length), 2600);
 }
 
+// Діммер: колесо крутиться пальцем або мишкою, повзунок дублює його
+const dimBlock = p => `<div class="dim"><b>Регулятор яскравості</b>
+  <div class="dim-view"><img id="dim-img" src="photos/${p.id}-dim.jpg" alt="Світло лампи ${p.name}"></div>
+  <svg id="knob" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M100 0 V30 M100 170 V200" stroke="#1d1d1f" stroke-width="11" fill="none"/>
+    <path d="M62 24 H138 L166 56 V144 L138 176 H62 L34 144 V56 Z" fill="#1d1d1f" stroke="#77777a" stroke-width="1.5"/>
+    <g id="wheel"><circle cx="100" cy="100" r="55" fill="#0d0d0e"/><circle cx="100" cy="100" r="51" fill="none" stroke="#5a5a5e" stroke-width="8" stroke-dasharray="3 4"/>
+      <circle cx="100" cy="100" r="42" fill="#2a2a2d"/><circle cx="100" cy="100" r="17" fill="#161618"/><circle cx="100" cy="69" r="5.5" fill="#ef3b36"/></g>
+  </svg>
+  <output id="dim-val"></output>
+  <input id="dim-range" type="range" min="0" max="100" value="75" aria-label="Яскравість, %">
+  <p>Покрутіть колесо, щоб змінити світло</p></div>`;
+let dimFrame;
+function initDim(){
+  const knob = document.getElementById("knob"); if(!knob) return;
+  const img = document.getElementById("dim-img"), wheel = document.getElementById("wheel"), range = document.getElementById("dim-range"), out = document.getElementById("dim-val");
+  let value = 75, last = null;
+  const set = v => { value = Math.max(0, Math.min(100, v)); range.value = value; out.textContent = Math.round(value) + "%";
+    wheel.setAttribute("transform", `rotate(${value * 2.7 - 135} 100 100)`); img.style.filter = `brightness(${.08 + value / 100 * 1.12})`; };
+  const stop = () => cancelAnimationFrame(dimFrame);
+  const angle = e => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height/2, e.clientX - r.left - r.width/2) * 180 / Math.PI; };
+  knob.onpointerdown = e => { stop(); last = angle(e); knob.setPointerCapture(e.pointerId); };
+  knob.onpointermove = e => { if(last === null) return; const a = angle(e); const d = ((a - last + 540) % 360) - 180; last = a; set(value + d / 2.7); };
+  knob.onpointerup = knob.onpointercancel = () => { last = null; };
+  range.oninput = () => { stop(); set(+range.value); };
+  set(75);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let start;
+  const demo = t => { start ??= t; set(55 + 40 * Math.sin((t - start) / 1100 + .52)); dimFrame = requestAnimationFrame(demo); };
+  dimFrame = requestAnimationFrame(demo);
+}
+
 let slideTimer;
 function initSlides(p){
   const box = document.getElementById("slides"), dots = document.getElementById("dots"), found = [];
@@ -288,10 +332,11 @@ function product(p){
     <div class="gallery"><div class="ph slides" id="slides"><img class="on" src="photos/${p.id}.jpg" alt="${p.name}" onerror="this.remove()"></div><div class="dots" id="dots"></div>
     ${p.sw ? switchBlock(p) : ""}
     ${p.tex ? texBlock(p) : ""}
+    ${p.dim ? dimBlock(p) : ""}
     ${Array.from({length:p.low||0},(_,i) => `<img class="low" src="photos/${p.id}-low${i+1}.jpg" alt="${p.name}, фото в інтер’єрі" loading="lazy">`).join("")}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
       ${p.story ? `<p class="story">${p.story}</p>` : ""}
-      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + ", з вимикачем" : ""],["Яскравість",p.sw ? "Не регулюється" : ""],["Виготовлення",p.time]]
+      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + (p.dim ? ", з діммером" : ", з вимикачем") : ""],["Яскравість",p.dim ? "Регулюється діммером" : p.sw ? "Не регулюється" : ""],["Рекомендована яскравість",p.rec],["Виготовлення",p.time]]
         .filter(r => r[1]).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
       ${p.extra ? `<p>${p.extra}</p>` : ""}
       <section class="ship"><h4>Відправка</h4><p>Нова пошта: накладний платіж або повна передплата.</p><p>Також відправляємо за кордон.</p><p>Зверніть увагу: податки та відповідні мита оплачує покупець.</p></section>
@@ -300,6 +345,7 @@ function product(p){
   initSlides(p);
   initSwitch();
   initTex();
+  initDim();
   scrollTo(0,0);
 }
 addEventListener("hashchange", show); show();

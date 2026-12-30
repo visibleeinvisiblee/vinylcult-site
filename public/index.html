@@ -110,12 +110,25 @@ header nav,.eyebrow,footer,.link{font-size:12px;font-weight:600}
 .hero h1{font-weight:800;font-size:clamp(46px,12.5vw,170px);letter-spacing:-.045em;line-height:1;margin:28px 0 30px}
 .herofoot{width:100%;text-align:left;border-top:1px solid var(--fg);padding-top:16px;align-items:center}
 .herofoot p{max-width:none}
+header{display:grid;grid-template-columns:1fr auto 1fr}
+.mark{justify-self:start;line-height:0}
+.mark img{width:56px;height:56px;border-radius:50%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.mark:hover img{transform:rotate(360deg)}
+.brand{font:800 30px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);letter-spacing:.24em;margin-right:-.24em}
+header nav{justify-self:end}
+.intro{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:28px 0}
+.grid{grid-template-columns:repeat(2,1fr);gap:64px 40px}
+.grid .ph{aspect-ratio:6/5}
+a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:0}
+a,button{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){.grid{gap:28px 8px}.grid .ph{aspect-ratio:4/5}.brand{font-size:19px}.mark img{width:44px;height:44px}header nav{grid-column:1/-1;width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <a class="brand" href="#">VinylCult.</a>
+  <a class="mark" href="#" aria-label="На головну"><img src="photos/logo.png" alt="Логотип VinylCult"></a>
+  <a class="brand" href="#">VINYLCULT</a>
   <nav><a id="n-lamps" href="#lamps">Лампи</a><a href="https://instagram.com/vinyl_cult">Інстаграм</a><button id="theme" type="button"></button></nav>
 </header>
 <div id="app"></div>
@@ -134,8 +147,6 @@ const LAMPS = [
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800},
  {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300},
  {id:"taco",       name:"TACO",            price:1500},
- {id:"sculpt4",    name:"SCULPTCULT #4",   price:1600},
- {id:"sculpt5",    name:"SCULPTCULT #5",   price:1600},
 ];
 // Поля для лампи (необов'язкові): story, material, temp, bulb, size, time, cord, extra (текст у лапках)
 /* ===== КОД САЙТУ ===== */
@@ -157,9 +168,7 @@ function show(){
   document.getElementById("n-lamps").className = h === "lamps" ? "on" : "";
   if(p) return product(p);
   app.innerHTML = `<main>
-    <section class="hero"><img class="logo" src="photos/logo.png" alt="Логотип VinylCult">
-      <h1>VINYLCULT</h1>
-      <div class="herofoot"><p>Предмети інтер’єру, світло та речі з власною історією.</p><button class="link" id="go" type="button">Дивитися каталог ↓</button></div></section>
+    <div class="intro"><p>Предмети інтер’єру, світло та речі з власною історією.</p><button class="link" id="go" type="button">Дивитися каталог ↓</button></div>
     <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
     <div class="cats" id="catalog"><h2>Лампи</h2><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
     <div class="grid">${LAMPS.map(card).join("")}</div>

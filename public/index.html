@@ -177,6 +177,8 @@ main.product{animation-name:fade}
 .bar a:hover{background:var(--fg);color:var(--bg)}
 .info .order{display:none}
 body:has(.bar) footer{padding-bottom:120px}}
+.slides.swipe{touch-action:pan-y;cursor:grab;user-select:none}
+.slides.swipe:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -349,12 +351,32 @@ let slideTimer;
 function initSlides(p){
   const box = document.getElementById("slides"), dots = document.getElementById("dots"), found = [];
   let cur = 0, imgs = [], auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const go = i => { cur = i; imgs.forEach((im,k) => im.classList.toggle("on", k === i)); [...dots.children].forEach((d,k) => d.classList.toggle("on", k === i)); };
+  // Фото самі гортаються, а також свайпаються пальцем або мишкою
+  const mark = () => [...dots.children].forEach((d,k) => d.classList.toggle("on", k === cur));
+  const place = (im, x, px, anim) => { im.style.transition = anim && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "transform .6s cubic-bezier(.3,.7,.2,1)" : "none";
+    im.style.transform = `translateX(calc(${x}% + ${px}px))`; im.style.opacity = 1; };
+  const only = (...keep) => imgs.forEach(im => { if(!keep.includes(im)){ im.style.transition = "none"; im.style.opacity = 0; } });
+  const go = (i, dir = 1) => { const old = imgs[cur], nx = imgs[i]; cur = i; mark();
+    if(old === nx){ only(nx); place(nx, 0, 0, false); return; }
+    only(old, nx); place(nx, dir * 100, 0, false); nx.offsetWidth; place(old, -dir * 100, 0, true); place(nx, 0, 0, true); };
   const play = () => { clearInterval(slideTimer); if(auto && imgs.length > 1) slideTimer = setInterval(() => go((cur + 1) % imgs.length), 3500); };
+  const swipe = () => { let x0 = null, dx = 0;
+    const near = dir => imgs[(cur + dir + imgs.length) % imgs.length];
+    box.ondragstart = e => e.preventDefault();
+    box.onpointerdown = e => { x0 = e.clientX; dx = 0; clearInterval(slideTimer); box.setPointerCapture(e.pointerId); };
+    box.onpointermove = e => { if(x0 === null) return; dx = e.clientX - x0; const dir = dx < 0 ? 1 : -1, other = near(dir);
+      only(imgs[cur], other); place(imgs[cur], 0, dx, false); place(other, dir * 100, dx, false); };
+    box.onpointerup = box.onpointercancel = e => { if(x0 === null) return; x0 = null;
+      if(dx){ const dir = dx < 0 ? 1 : -1, other = near(dir), old = imgs[cur];
+        if(e.type === "pointerup" && Math.abs(dx) > 40){ place(old, -dir * 100, 0, true); place(other, 0, 0, true); cur = imgs.indexOf(other); mark(); }
+        else { place(old, 0, 0, true); place(other, dir * 100, 0, true); } }
+      play(); };
+  };
   const build = () => { if(!box.isConnected) return; const list = found.filter(Boolean); if(list.length < 2) return;
-    box.innerHTML = list.map(src => `<img src="${src}" alt="${p.name}">`).join(""); imgs = [...box.children];
+    box.innerHTML = list.map(src => `<img src="${src}" alt="${p.name}" draggable="false">`).join(""); imgs = [...box.children]; box.classList.add("swipe");
     dots.innerHTML = list.map((_,i) => `<button type="button" aria-label="Фото ${i+1}"></button>`).join("");
-    [...dots.children].forEach((d,i) => d.onclick = () => { go(i); play(); }); go(cur < list.length ? cur : 0); play(); };
+    [...dots.children].forEach((d,i) => d.onclick = () => { go(i, i > cur ? 1 : -1); play(); });
+    if(cur >= list.length) cur = 0; go(cur); swipe(); play(); };
   for(let i = 1; i <= 8; i++){ const src = `photos/${p.id}${i > 1 ? "-" + i : ""}.jpg`, im = new Image();
     im.onload = () => { found[i-1] = src; build(); }; im.src = src; }
 }

@@ -147,13 +147,26 @@ a,button{-webkit-tap-highlight-color:transparent}
 .grid .ph img.x.on{opacity:1}
 .dim{text-align:center;margin:8px 0 28px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .dim>b{text-transform:uppercase;color:var(--red)}
-.dim-view{max-width:360px;aspect-ratio:1;margin:16px auto;overflow:hidden;background:#000}
-.dim-view img{display:block;width:100%;height:100%;object-fit:cover}
-#knob{display:block;width:170px;height:170px;margin:0 auto;cursor:grab;touch-action:none;user-select:none}
+.knob-wrap{position:relative;max-width:360px;margin:8px auto 0}
+.knob-wrap svg{display:block;width:100%;height:auto}
+#knob{position:absolute;left:28%;width:44%;top:14%;height:72%;border-radius:50%;cursor:grab;touch-action:none;user-select:none}
 #knob:active{cursor:grabbing}
 .dim output{display:block;margin:6px 0;font-weight:700;font-size:20px}
 .dim input{width:min(260px,80%);accent-color:var(--red)}
 .dim p{margin:8px 0 0}
+#theme{display:flex;position:relative;gap:4px;padding:3px;border:1px solid var(--fg);border-radius:30px;cursor:pointer}
+#theme::before{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--fg);transition:transform .35s}
+#theme[aria-checked="true"]::before{transform:translateX(28px)}
+#theme svg{position:relative;width:24px;height:24px;padding:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#theme svg:first-child,#theme[aria-checked="true"] svg:last-child{stroke:var(--bg)}
+#theme[aria-checked="true"] svg:first-child{stroke:var(--fg)}
+#theme:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.cat-nav{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.cat-nav a{border:1px solid var(--line);border-radius:30px;padding:7px 16px;font-size:12px;font-weight:700;transition:.25s}
+.cat-nav a:hover{border-color:var(--red)}
+.cat-nav a.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.about{padding:28px 0;min-height:40vh}
+footer a[href="#shop"]{margin-left:auto;margin-right:14px}
 </style>
 </head>
 <body>
@@ -161,10 +174,10 @@ a,button{-webkit-tap-highlight-color:transparent}
 <header>
   <a class="mark" href="#" aria-label="На головну"><img src="photos/logo.png" alt="Логотип VinylCult"></a>
   <a class="brand" href="#">VINYLCULT</a>
-  <nav><a href="https://instagram.com/vinyl_cult">Інстаграм</a><a href="https://www.threads.com/@vinyl_cult">Тредс</a><button id="theme" type="button"></button></nav>
+  <nav><a href="https://instagram.com/vinyl_cult">Instagram</a><a href="https://www.threads.com/@vinyl_cult">Threads</a><button id="theme" type="button" role="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></nav>
 </header>
 <div id="app"></div>
-<footer><span>© 2025 VINYLCULT</span><a href="#shop">Магазин</a><span>Ручна робота з України</span><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
+<footer><span>© 2025 VINYLCULT</span><a href="#about">Про нас</a><a href="#shop">Магазин</a><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
 </div>
 <script>
 /* ===== ТУТ РЕДАГУЮТЬСЯ ТОВАРИ =====
@@ -199,7 +212,7 @@ const POPULAR = ["cult1","magnetic","tripodlight","vinylcult"];
 /* ===== КОД САЙТУ ===== */
 const DM = "https://ig.me/m/vinyl_cult";
 const app = document.getElementById("app"), root = document.documentElement, tb = document.getElementById("theme");
-function setTheme(t){ root.dataset.theme = t; tb.textContent = t === "dark" ? "☀ Світла" : "☾ Темна"; try{localStorage.setItem("theme",t)}catch(e){} }
+function setTheme(t){ root.dataset.theme = t; tb.setAttribute("aria-checked", t === "dark"); tb.setAttribute("aria-label", "Темна тема"); tb.title = t === "dark" ? "Увімкнути світлу тему" : "Увімкнути темну тему"; try{localStorage.setItem("theme",t)}catch(e){} }
 let saved; try{saved = localStorage.getItem("theme")}catch(e){}
 setTheme(saved || "light");
 tb.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
@@ -207,6 +220,11 @@ tb.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
 const cost = l => l.price ? l.price + " ₴" : "Скоро";
 const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="photos/${l.id}.jpg" alt="${l.name}" loading="lazy" onerror="this.remove()"></div><h3>${l.name}</h3><div>${cost(l)}</div></a>`;
 
+const CATS = [["shop","Все"],["shop-lamps","Лампи",LAMPS],["shop-frames","Рамки",FRAMES],["shop-clocks","Годинники",CLOCKS]];
+const shopPage = h => `<main><div class="intro"><a class="link" href="#">← Головна</a><span class="eyebrow">Магазин</span></div>
+  <nav class="cat-nav" aria-label="Категорії">${CATS.map(([k,t]) => `<a href="#${k}"${k === h ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+  ${CATS.slice(1).filter(c => h === "shop" || c[0] === h).map(c => group(c[1], c[2])).join("")}</main>`;
+const aboutPage = () => `<main class="about"><a class="link" href="#">← Головна</a><h2 class="group">Про нас</h2><p>Історія бренду VINYLCULT скоро буде тут.</p></main>`;
 const group = (title, list) => `<h2 class="group">${title}</h2><div class="shop">${list.map(card).join("")}</div>`;
 // Плавна зміна фото в картках на головній (беруться {id}-2.jpg … {id}-8.jpg)
 let cardTimers = [];
@@ -237,9 +255,8 @@ function show(){
   const h = location.hash.slice(1);
   const p = ALL.find(l => l.id === h);
   if(p) return product(p);
-  app.innerHTML = h === "shop"
-    ? `<main><div class="intro"><a class="link" href="#">← Головна</a><span class="eyebrow">Магазин</span></div>
-        ${group("Лампи", LAMPS)}${group("Рамки", FRAMES)}${group("Годинники", CLOCKS)}</main>`
+  app.innerHTML = CATS.some(c => c[0] === h) ? shopPage(h)
+    : h === "about" ? aboutPage()
     : `<main><div class="intro"><p>Предмети інтер’єру, світло та речі з власною історією.</p><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
         <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
         <div class="tostore"><a href="#shop">Магазин →</a></div>
@@ -284,23 +301,24 @@ function initTex(){
 
 // Діммер: колесо крутиться пальцем або мишкою, повзунок дублює його
 const dimBlock = p => `<div class="dim"><b>Регулятор яскравості</b>
-  <div class="dim-view"><img id="dim-img" src="photos/${p.id}-dim.jpg" alt="Світло лампи ${p.name}"></div>
-  <svg id="knob" viewBox="0 0 200 200" aria-hidden="true">
-    <path d="M100 0 V30 M100 170 V200" stroke="#1d1d1f" stroke-width="11" fill="none"/>
-    <path d="M62 24 H138 L166 56 V144 L138 176 H62 L34 144 V56 Z" fill="#1d1d1f" stroke="#77777a" stroke-width="1.5"/>
+  <div class="knob-wrap"><svg viewBox="0 0 320 220" aria-hidden="true">
+    <defs><radialGradient id="g2"><stop offset="0" stop-color="#ffa62b" stop-opacity=".95"/><stop offset=".55" stop-color="#ffa62b" stop-opacity=".4"/><stop offset="1" stop-color="#ffa62b" stop-opacity="0"/></radialGradient></defs>
+    <ellipse id="dim-glow" cx="160" cy="110" rx="160" ry="110" fill="url(#g2)"/>
+    <path class="cord" d="M0 150 C50 150 45 110 98 110 M222 110 C275 110 270 70 320 70"/>
+    <g transform="translate(60 10)"><path d="M62 24 H138 L166 56 V144 L138 176 H62 L34 144 V56 Z" fill="#1d1d1f" stroke="#77777a" stroke-width="1.5"/>
     <g id="wheel"><circle cx="100" cy="100" r="55" fill="#0d0d0e"/><circle cx="100" cy="100" r="51" fill="none" stroke="#5a5a5e" stroke-width="8" stroke-dasharray="3 4"/>
-      <circle cx="100" cy="100" r="42" fill="#2a2a2d"/><circle cx="100" cy="100" r="17" fill="#161618"/><circle cx="100" cy="69" r="5.5" fill="#ef3b36"/></g>
-  </svg>
+      <circle cx="100" cy="100" r="42" fill="#2a2a2d"/><circle cx="100" cy="100" r="17" fill="#161618"/><circle cx="100" cy="69" r="5.5" fill="#ef3b36"/></g></g>
+  </svg><div id="knob"></div></div>
   <output id="dim-val"></output>
   <input id="dim-range" type="range" min="0" max="100" value="75" aria-label="Яскравість, %">
   <p>Покрутіть колесо, щоб змінити світло</p></div>`;
 let dimFrame;
 function initDim(){
   const knob = document.getElementById("knob"); if(!knob) return;
-  const img = document.getElementById("dim-img"), wheel = document.getElementById("wheel"), range = document.getElementById("dim-range"), out = document.getElementById("dim-val");
+  const glow = document.getElementById("dim-glow"), wheel = document.getElementById("wheel"), range = document.getElementById("dim-range"), out = document.getElementById("dim-val");
   let value = 75, last = null;
   const set = v => { value = Math.max(0, Math.min(100, v)); range.value = value; out.textContent = Math.round(value) + "%";
-    wheel.setAttribute("transform", `rotate(${value * 2.7 - 135} 100 100)`); img.style.filter = `brightness(${.08 + value / 100 * 1.12})`; };
+    wheel.setAttribute("transform", `rotate(${value * 2.7 - 135} 100 100)`); glow.style.opacity = value / 100; glow.setAttribute("rx", 80 + value * .8); glow.setAttribute("ry", 55 + value * .55); };
   const stop = () => cancelAnimationFrame(dimFrame);
   const angle = e => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height/2, e.clientX - r.left - r.width/2) * 180 / Math.PI; };
   knob.onpointerdown = e => { stop(); last = angle(e); knob.setPointerCapture(e.pointerId); };

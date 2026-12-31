@@ -169,6 +169,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 footer a[href="#shop"]{margin-left:auto;margin-right:14px}
 .collab a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .collab{margin:0 0 14px}
+.specs~.patina{margin-top:22px}
 </style>
 </head>
 <body>
@@ -186,34 +187,32 @@ footer a[href="#shop"]{margin-left:auto;margin-right:14px}
    Фото в папці photos: taco.jpg — головне, taco-2.jpg, taco-3.jpg ... — додаткові (до 8).
    Порожні поля замінюються на «уточнюйте в Direct». */
 const LAMPS = [
- {id:"vinylcult",  name:"VINYLCULT",       price:1600,
-  story:"VINYLCULT — три платівки на металевих стійках і лампа Едісона в центрі. Світло проходить крізь шари вінілу та наповнює кімнату теплом.",
-  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~18 см", time:"3–7 днів", cord:"1 м", dim:true, rec:"70–80%", low:3,
+ {id:"vinylcult",  name:"VINYLCULT",       price:1800,
+  story:"З цієї лампи все почалося. Найперша лампа, з якої народився VINYL CULT. Створена зі справжніх вінілових платівок, вона поєднує характерну естетику вінілу, фактуру його доріжок та тепле світло, що створює особливу атмосферу.",
+  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~18 см", time:"3–7 днів", cord:"165 см", dim:true, rec:"70–80%", low:3,
   extra:"Висоту між платівками можна регулювати."},
- {id:"cult1",      name:"CULT #1",         price:2500,
-  story:"CULT #1 — це світло, розкладене на шари. Три акрилові кола на металевих стійках, а в центрі — тепла куля. Коли лампа увімкнена, краї акрилу світяться, а навколо з’являється м’яке помаранчеве сяйво.",
-  material:"Акрил", temp:"2700K", bulb:"LED, цоколь E27", size:"~18 см", time:"3–7 днів", sw:true, cord:"1 м", low:3,
+ {id:"cult1",      name:"CULT",         price:2500,
+  story:"CULT — це тепло й затишок у кожному відблиску. Акрилові кола світяться по краях і наповнюють простір м’яким помаранчевим сяйвом, а унікальний вигляд і колір роблять лампу акцентом інтер’єру.",
+  material:"Акрил", temp:"2700K", bulb:"LED, цоколь E27", size:"~18 см", time:"3–7 днів", sw:true, cord:"165 см", low:3,
   extra:"Висоту між акриловими кругами можна регулювати."},
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800,
-  story:"TRIPODLIGHT — це вінілові диски на тринозі, а між ними — лампа Едісона. Тепле світло можна зробити яскравим для вечора або приглушити до ледь помітного.",
-  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~25 см", time:"3–7 днів", cord:"1 м", dim:true, rec:"70–80%", low:4},
+  story:"Лампа на штативі: спрямовуйте світло туди, де воно потрібне, регулюйте висоту та яскравість. Незвичний дизайн, натхненний поєднанням різних стилів.",
+  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~25 см", time:"3–7 днів", cord:"165 см", dim:true, rec:"70–80%", low:4},
  {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300,
   collab:'Виріб створений разом з <a href="https://www.instagram.com/bruht.factory/">@bruht.factory</a>',
-  story:"Поєднання тяжкого брутального бетону з крихкістю та історією вінілових платівок. Тепле світло від лампи Едісона оживляє цей контраст і створює атмосферу, що притягує 😍",
-  material:"Бетон, вінілові платівки, металеві стрижні, лампа Едісона", weight:"1,3 кг", bulb:"Лампа Едісона, E27, 40 W", dim:true, low:3},
- {id:"taco",       name:"TACO",            price:1500,
-  story:"TACO — лампа, натхненна формою тако: вигнута платівка обіймає лампу Едісона, ніби начинку. Тепле світло ковзає по доріжках вінілу та м’яко лягає на поверхню.",
-  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~18 см", time:"3–7 днів", cord:"1 м", dim:true, rec:"70–80%", low:2},
+  story:"Поєднання тяжкого брутального бетону з крихкістю та історією вінілових платівок. Тепле світло від лампи Едісона оживляє цей контраст і створює атмосферу, що притягує.",
+  material:"Бетон, вінілові платівки, металеві стрижні, лампа Едісона", weight:"1,3 кг", bulb:"Лампа Едісона, E27, 40 W", cord:"165 см", dim:true, low:3},
+ {id:"taco",       name:"TACO",            price:1600,
+  story:"Проста на перший погляд форма показує, як справжня платівка може вигинатися та ставати матеріалом для дизайну лампи з металевими ніжками.",
+  material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~18 см", time:"3–7 днів", cord:"165 см", dim:true, rec:"70–80%", low:2},
 ];
 // Поля товару (необов'язкові): story, material, temp, bulb, size, time, cord, extra (текст у лапках)
-// Годинники: замініть name і price; фото назвіть clock1.jpg (price:0 = «Скоро»)
 const FRAMES = [
  {id:"magnetic", name:"MAGNETIC MEMORY", price:600, cat:"Рамка",
-  story:"Мінімалістична конструкція з металевою основою та магнітним кріпленням дозволяє легко змінювати фотографії, постери, листівки та інші улюблені зображення.",
+  story:"Мінімалістична конструкція з металево-магнітною основою дозволяє легко змінювати фотографії, постери, листівки та інші спогади.",
   material:"Металева основа", formats:"A4 та A5", colors:"Чорний та червоний", set:"Магніт для кріплення", time:"2–3 дні", tex:true, low:3},
 ];
-const CLOCKS = [1,2,3].map(n => ({id:"clock"+n, name:"Годинник "+n, price:0, cat:"Годинник"}));
-const ALL = [...LAMPS, ...FRAMES, ...CLOCKS];
+const ALL = [...LAMPS, ...FRAMES];
 // Популярне на головній (у цьому порядку)
 const POPULAR = ["cult1","magnetic","tripodlight","vinylcult"];
 /* ===== КОД САЙТУ ===== */
@@ -227,7 +226,7 @@ tb.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
 const cost = l => l.price ? l.price + " ₴" : "Скоро";
 const card = l => `<a class="card" href="#${l.id}"><div class="ph"><img src="photos/${l.id}.jpg" alt="${l.name}" loading="lazy" onerror="this.remove()"></div><h3>${l.name}</h3><div>${cost(l)}</div></a>`;
 
-const CATS = [["shop","Все"],["shop-lamps","Лампи",LAMPS],["shop-frames","Рамки",FRAMES],["shop-clocks","Годинники",CLOCKS]];
+const CATS = [["shop","Все"],["shop-lamps","Лампи",LAMPS],["shop-frames","Рамки",FRAMES]];
 const shopPage = h => `<main><div class="intro"><a class="link" href="#">← Головна</a><span class="eyebrow">Магазин</span></div>
   <nav class="cat-nav" aria-label="Категорії">${CATS.map(([k,t]) => `<a href="#${k}"${k === h ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
   ${CATS.slice(1).filter(c => h === "shop" || c[0] === h).map(c => group(c[1], c[2])).join("")}</main>`;
@@ -367,7 +366,7 @@ function product(p){
       <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Вага",p.weight],["Провід",p.cord ? p.cord + (p.dim ? ", з діммером" : ", з вимикачем") : ""],["Яскравість",p.dim ? "Регулюється діммером" : p.sw ? "Не регулюється" : ""],["Рекомендована яскравість",p.rec],["Виготовлення",p.time]]
         .filter(r => r[1]).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
       ${p.extra ? `<p>${p.extra}</p>` : ""}
-      ${!p.cat && p.id !== "cult1" ? `<p class="patina">* Можливі дрібні сліди часу (подряпинки на платівках), які підкреслюють автентичність виробу.</p>` : ""}
+      ${!p.cat && p.id !== "cult1" ? `<p class="patina">* можливі дрібні сліди часу (подряпинки на платівках), які підкреслюють автентичність виробу.</p>` : ""}
       <section class="ship"><h4>Відправка</h4><p>Нова пошта: накладний платіж або повна передплата.</p><p>Також відправляємо за кордон.</p><p>Зверніть увагу: податки та відповідні мита оплачує покупець.</p></section>
       <a class="order" href="${DM}">Замовити в Direct</a></div>
     <div class="bar"><span><b>${p.name}</b><br>${cost(p)}</span><a href="${DM}">Замовити</a></div></main>`;

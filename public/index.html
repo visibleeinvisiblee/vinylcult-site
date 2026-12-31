@@ -166,7 +166,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .cat-nav a:hover{border-color:var(--red)}
 .cat-nav a.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .about{padding:28px 0;min-height:40vh}
-footer a[href="#shop"]{margin-left:auto;margin-right:14px}
+.about p{max-width:640px;line-height:1.8;margin:0 0 16px}
 .collab a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .collab{margin:0 0 14px}
 .specs~.patina{margin-top:22px}
@@ -230,7 +230,7 @@ const CATS = [["shop","Все"],["shop-lamps","Лампи",LAMPS],["shop-frames"
 const shopPage = h => `<main><div class="intro"><a class="link" href="#">← Головна</a><span class="eyebrow">Магазин</span></div>
   <nav class="cat-nav" aria-label="Категорії">${CATS.map(([k,t]) => `<a href="#${k}"${k === h ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
   ${CATS.slice(1).filter(c => h === "shop" || c[0] === h).map(c => group(c[1], c[2])).join("")}</main>`;
-const aboutPage = () => `<main class="about"><a class="link" href="#">← Головна</a><h2 class="group">Про нас</h2><p>Історія бренду VINYLCULT скоро буде тут.</p></main>`;
+const aboutPage = () => `<main class="about"><a class="link" href="#">← Головна</a><h2 class="group">Про нас</h2><p>Усе почалося з платівок, які було шкода викидати, а слухати їх уже не актуально.</p><p>Щоб зробити першу лампу, зіпсувати довелося не так уже й багато платівок. Значно більше було випробувано лампочок, щоб світло пасувало до ретровайбу вінілу.</p><p>Але кінцевий результат того вартий. З вінілом не так і просто працювати, проте створювати предмети інтер’єру та арт-об’єкти методом реюзу й апсайклінгу з матеріалів, які могли опинитися на смітнику, — це дуже круто.</p><p>Цим і займається VINYLCULT. А ще бренд бере інші матеріали, щоб експериментувати з формою, світлом та призначенням речей.</p><p>Кожен виріб створюється вручну, тож двох абсолютно однакових не буває. Платівка, яка колись звучала, тепер світить і розповідає свою історію по-новому.</p></main>`;
 const group = (title, list) => `<h2 class="group">${title}</h2><div class="shop">${list.map(card).join("")}</div>`;
 // Плавна зміна фото в картках на головній (беруться {id}-2.jpg … {id}-8.jpg)
 let cardTimers = [];

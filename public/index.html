@@ -167,6 +167,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 .cat-nav a.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .about{padding:28px 0;min-height:40vh}
 footer a[href="#shop"]{margin-left:auto;margin-right:14px}
+.collab a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.collab{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -195,7 +197,10 @@ const LAMPS = [
  {id:"tripodlight",name:"TRIPODLIGHT",     price:1800,
   story:"TRIPODLIGHT — це вінілові диски на тринозі, а між ними — лампа Едісона. Тепле світло можна зробити яскравим для вечора або приглушити до ледь помітного.",
   material:"Вініл, метал", temp:"2700K", bulb:"Лампа Едісона, E27, 40 W", size:"~25 см", time:"3–7 днів", cord:"1 м", dim:true, rec:"70–80%", low:4},
- {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300},
+ {id:"bruht",      name:"BRUHT+VINYLCULT", price:2300,
+  collab:'Виріб створений разом з <a href="https://www.instagram.com/bruht.factory/">@bruht.factory</a>',
+  story:"Поєднання тяжкого брутального бетону з крихкістю та історією вінілових платівок. Тепле світло від лампи Едісона оживляє цей контраст і створює атмосферу, що притягує 😍",
+  material:"Бетон, вінілові платівки, металеві стрижні, лампа Едісона", weight:"1,3 кг", bulb:"Лампа Едісона, E27, 40 W", dim:true, low:3},
  {id:"taco",       name:"TACO",            price:1500},
 ];
 // Поля товару (необов'язкові): story, material, temp, bulb, size, time, cord, extra (текст у лапках)
@@ -355,8 +360,9 @@ function product(p){
     ${p.dim ? dimBlock(p) : ""}
     ${Array.from({length:p.low||0},(_,i) => `<img class="low" src="photos/${p.id}-low${i+1}.jpg" alt="${p.name}, фото в інтер’єрі" loading="lazy">`).join("")}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
+      ${p.collab ? `<p class="collab">${p.collab}</p>` : ""}
       ${p.story ? `<p class="story">${p.story}</p>` : ""}
-      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Провід",p.cord ? p.cord + (p.dim ? ", з діммером" : ", з вимикачем") : ""],["Яскравість",p.dim ? "Регулюється діммером" : p.sw ? "Не регулюється" : ""],["Рекомендована яскравість",p.rec],["Виготовлення",p.time]]
+      <dl class="specs">${[["Категорія",p.cat || "Настільна лампа"],["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Вага",p.weight],["Провід",p.cord ? p.cord + (p.dim ? ", з діммером" : ", з вимикачем") : ""],["Яскравість",p.dim ? "Регулюється діммером" : p.sw ? "Не регулюється" : ""],["Рекомендована яскравість",p.rec],["Виготовлення",p.time]]
         .filter(r => r[1]).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
       ${p.extra ? `<p>${p.extra}</p>` : ""}
       ${!p.cat && p.id !== "cult1" ? `<p class="patina">* Можливі дрібні сліди часу (подряпинки на платівках), які підкреслюють автентичність виробу.</p>` : ""}

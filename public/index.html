@@ -391,6 +391,13 @@ document.addEventListener("click", e => {
   show();
 });
 addEventListener("popstate", () => { if(!location.hash) show(); });
+// На комп’ютері ig.me часто не відкриває Direct, тому там ведемо на профіль (кнопка «Повідомлення»)
+if(!matchMedia("(pointer: coarse)").matches){
+  document.addEventListener("click", e => {
+    const a = e.target.closest(`a[href="${DM}"]`);
+    if(a){ e.preventDefault(); location.href = "https://www.instagram.com/vinyl_cult/"; }
+  });
+}
 addEventListener("hashchange", show); show();
 </script>
 </body>

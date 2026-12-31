@@ -179,6 +179,7 @@ main.product{animation-name:fade}
 body:has(.bar) footer{padding-bottom:120px}}
 .slides.swipe{touch-action:pan-y;cursor:grab;user-select:none}
 .slides.swipe:active{cursor:grabbing}
+@media(max-width:760px){main.product{grid-template-columns:minmax(0,1fr)}.product>.gallery{display:contents}.gallery>*{order:2;min-width:0}#slides,#dots{order:0}.product>.back{order:-1}.product>.info{order:1;margin-bottom:12px}}
 </style>
 </head>
 <body>

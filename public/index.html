@@ -170,7 +170,6 @@ a,button{-webkit-tap-highlight-color:transparent}
 .collab a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .collab{margin:0 0 14px}
 .specs~.patina{margin-top:22px}
-.info>.order{display:block;margin:18px 0 22px}
 </style>
 </head>
 <body>
@@ -362,7 +361,6 @@ function product(p){
     ${p.dim ? dimBlock(p) : ""}
     ${Array.from({length:p.low||0},(_,i) => `<img class="low" src="photos/${p.id}-low${i+1}.jpg" alt="${p.name}, фото в інтер’єрі" loading="lazy">`).join("")}</div>
     <div class="info"><h2>${p.name}</h2><div class="price">${cost(p)}</div>
-      <a class="order" href="${DM}">Замовити в Direct</a>
       ${p.collab ? `<p class="collab">${p.collab}</p>` : ""}
       ${p.story ? `<p class="story">${p.story}</p>` : ""}
       <dl class="specs">${[["Матеріал",p.material],["Формати",p.formats],["Кольори",p.colors],["У комплекті",p.set],["Температура світла",p.temp],["Лампа",p.bulb],["Висота / діаметр",p.size],["Вага",p.weight],["Провід",p.cord ? p.cord + (p.dim ? ", з діммером" : ", з вимикачем") : ""],["Яскравість",p.dim ? "Регулюється діммером" : p.sw ? "Не регулюється" : ""],["Виготовлення",p.time]]
@@ -370,7 +368,7 @@ function product(p){
       ${p.extra ? `<p>${p.extra}</p>` : ""}
       ${!p.cat && p.id !== "cult1" ? `<p class="patina">* можливі дрібні сліди часу (подряпинки на платівках), які підкреслюють автентичність виробу.</p>` : ""}
       <section class="ship"><h4>Відправка</h4><p>Нова пошта: накладний платіж або повна передплата.</p><p>Також відправляємо за кордон.</p><p>Зверніть увагу: податки та відповідні мита оплачує покупець.</p></section>
-      </div>
+      <a class="order" href="${DM}">Замовити в Direct</a></div>
     <div class="bar"><span><b>${p.name}</b><br>${cost(p)}</span><a href="${DM}">Замовити</a></div></main>`;
   initSlides(p);
   initSwitch();

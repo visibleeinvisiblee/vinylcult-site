@@ -469,6 +469,14 @@ document.addEventListener("click", e => {
   if(!p) return;
   e.preventDefault(); e.stopPropagation(); orderDialog(p);
 }, true);
+// Android: браузер часто відкриває вебвхід замість застосунку, тому кличемо Instagram напряму
+if(/Android/i.test(navigator.userAgent) && !/; wv\)|Instagram|FBAN|FBAV/i.test(navigator.userAgent)){
+  document.addEventListener("click", e => {
+    if(!e.target.closest(`a[href="${DM}"]`)) return;
+    e.preventDefault();
+    location.href = `intent://ig.me/m/vinyl_cult#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=${encodeURIComponent(DM)};end`;
+  });
+}
 addEventListener("hashchange", show); show();
 </script>
 </body>

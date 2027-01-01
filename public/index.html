@@ -193,6 +193,7 @@ dialog.ord::backdrop{background:#000a}
 .ord input:focus-visible+span{outline:2px solid var(--red)}
 .ord .msg{border:1px dashed var(--fg);padding:12px;margin:16px 0 10px;user-select:all}
 .ord small{display:block;margin-bottom:14px}
+.ord .alt{display:block;text-align:center;margin-top:12px;font-size:12px;text-decoration:underline}
 .ord .go{display:block;text-align:center;background:var(--red);color:#fff;padding:15px;font-weight:700;text-transform:uppercase}
 </style>
 </head>
@@ -444,6 +445,15 @@ function copyText(text, host){
   t.remove();
   if(!ok && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
 }
+// iPhone і комп’ютер не відкривають переписку за посиланням, тому ведемо на профіль
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const toProfile = isIOS || !matchMedia("(pointer: coarse)").matches;
+if(isIOS){
+  document.addEventListener("click", e => {
+    if(!e.target.closest(`a[href="${DM}"]`)) return;
+    e.preventDefault(); location.href = "instagram://user?username=vinyl_cult";
+  });
+}
 function orderDialog(p){
   document.querySelector("dialog.ord")?.remove();
   const d = document.createElement("dialog"); d.className = "ord";
@@ -452,8 +462,9 @@ function orderDialog(p){
     <b>Ваше замовлення</b>
     ${p.id === "magnetic" ? pick("fmt", "Формат", ["A4","A5"]) + pick("clr", "Колір", ["чорний","червоний"]) : ""}
     <p class="msg"></p>
-    <small>Натисніть кнопку: текст скопіюється. Потім вставте його в повідомлення та надішліть.</small>
-    <a class="go" href="${DM}">Скопіювати й відкрити Direct</a>`;
+    <small>${toProfile ? "Натисніть кнопку: текст скопіюється й відкриється наш профіль. Там натисніть «Повідомлення», вставте текст і надішліть." : "Натисніть кнопку: текст скопіюється. Потім вставте його в повідомлення та надішліть."}</small>
+    <a class="go" href="${DM}">Скопіювати й відкрити ${toProfile ? "Instagram" : "Direct"}</a>
+    ${isIOS ? '<a class="alt" href="https://www.instagram.com/vinyl_cult/">Не відкрився застосунок? Відкрити в браузері</a>' : ""}`;
   const msg = d.querySelector(".msg");
   const write = () => { const v = n => d.querySelector(`[name=${n}]:checked`)?.value;
     msg.textContent = `Привіт! Хочу замовити: ${p.name}, ${cost(p)}.` + (v("fmt") ? ` Формат ${v("fmt")}, колір ${v("clr")}.` : "") + " Чи є в наявності?"; };

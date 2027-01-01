@@ -192,8 +192,8 @@ dialog.ord::backdrop{background:#000a}
 .ord input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .ord input:focus-visible+span{outline:2px solid var(--red)}
 .ord .msg{border:1px dashed var(--fg);padding:12px;margin:16px 0 10px;user-select:all}
-.ord small{display:block;margin-bottom:14px}
-.ord .alt{display:block;text-align:center;margin-top:12px;font-size:12px;text-decoration:underline}
+.ord small{display:block;margin-top:12px}
+.ord .cp{display:block;width:100%;margin-bottom:10px;padding:14px;background:none;color:var(--fg);border:1px solid var(--fg);font:700 14px monospace;text-transform:uppercase;cursor:pointer}
 .ord .go{display:block;text-align:center;background:var(--red);color:#fff;padding:15px;font-weight:700;text-transform:uppercase}
 </style>
 </head>
@@ -445,15 +445,6 @@ function copyText(text, host){
   t.remove();
   if(!ok && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
 }
-// iPhone і комп’ютер не відкривають переписку за посиланням, тому ведемо на профіль
-const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-const toProfile = isIOS || !matchMedia("(pointer: coarse)").matches;
-if(isIOS){
-  document.addEventListener("click", e => {
-    if(!e.target.closest(`a[href="${DM}"]`)) return;
-    e.preventDefault(); location.href = "instagram://user?username=vinyl_cult";
-  });
-}
 function orderDialog(p){
   document.querySelector("dialog.ord")?.remove();
   const d = document.createElement("dialog"); d.className = "ord";
@@ -462,14 +453,15 @@ function orderDialog(p){
     <b>Ваше замовлення</b>
     ${p.id === "magnetic" ? pick("fmt", "Формат", ["A4","A5"]) + pick("clr", "Колір", ["чорний","червоний"]) : ""}
     <p class="msg"></p>
-    <small>${toProfile ? "Натисніть кнопку: текст скопіюється й відкриється наш профіль. Там натисніть «Повідомлення», вставте текст і надішліть." : "Натисніть кнопку: текст скопіюється. Потім вставте його в повідомлення та надішліть."}</small>
-    <a class="go" href="${DM}">Скопіювати й відкрити ${toProfile ? "Instagram" : "Direct"}</a>
-    ${isIOS ? '<a class="alt" href="https://www.instagram.com/vinyl_cult/">Не відкрився застосунок? Відкрити в браузері</a>' : ""}`;
+    <button type="button" class="cp">1. Скопіювати повідомлення</button>
+    <a class="go" href="${DM}">2. Відкрити Direct</a>
+    <small>У переписці затисніть поле, виберіть «Вставити» та надішліть.</small>`;
   const msg = d.querySelector(".msg");
   const write = () => { const v = n => d.querySelector(`[name=${n}]:checked`)?.value;
     msg.textContent = `Привіт! Хочу замовити: ${p.name}, ${cost(p)}.` + (v("fmt") ? ` Формат ${v("fmt")}, колір ${v("clr")}.` : "") + " Чи є в наявності?"; };
-  d.onchange = write; write();
-  d.querySelector(".go").addEventListener("click", () => copyText(msg.textContent, d));
+  const cp = d.querySelector(".cp");
+  d.onchange = () => { write(); cp.textContent = "1. Скопіювати повідомлення"; }; write();
+  cp.onclick = () => { copyText(msg.textContent, d); cp.textContent = "✓ Скопійовано"; };
   d.onclick = e => { if(e.target === d) d.close(); };
   document.body.appendChild(d); d.showModal();
   addEventListener("hashchange", () => d.remove(), {once:true});

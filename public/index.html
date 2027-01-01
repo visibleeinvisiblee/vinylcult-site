@@ -180,6 +180,20 @@ body:has(.bar) footer{padding-bottom:120px}}
 .slides.swipe{touch-action:pan-y;cursor:grab;user-select:none}
 .slides.swipe:active{cursor:grabbing}
 @media(max-width:760px){main.product{grid-template-columns:minmax(0,1fr)}.product>.gallery{display:contents}.gallery>*{order:2;min-width:0}#slides,#dots{order:0}.product>.back{order:-1}.product>.info{order:1;margin-bottom:12px}}
+dialog.ord{margin:auto;width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:24px;background:var(--bg);color:var(--fg);border:1px solid var(--fg);font:14px/1.6 monospace}
+dialog.ord::backdrop{background:#000a}
+.ord form{float:right;margin:-10px -10px 0 0}
+.ord .x{background:none;border:0;color:var(--fg);font-size:18px;cursor:pointer;padding:6px 10px}
+.ord>b{text-transform:uppercase;color:var(--red)}
+.ord fieldset{border:0;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ord legend{float:left;margin-right:10px;min-width:62px}
+.ord label input{position:absolute;opacity:0}
+.ord label span{display:block;border:1px solid var(--line);padding:6px 14px;cursor:pointer}
+.ord input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ord input:focus-visible+span{outline:2px solid var(--red)}
+.ord .msg{border:1px dashed var(--fg);padding:12px;margin:16px 0 10px;user-select:all}
+.ord small{display:block;margin-bottom:14px}
+.ord .go{display:block;text-align:center;background:var(--red);color:#fff;padding:15px;font-weight:700;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -422,6 +436,39 @@ if(!matchMedia("(pointer: coarse)").matches){
     if(a){ e.preventDefault(); location.href = "https://www.instagram.com/vinyl_cult/"; }
   });
 }
+// Замовлення: показуємо готовий текст, копіюємо його та відкриваємо Direct
+function copyText(text, host){
+  const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+  t.style.cssText = "position:fixed;opacity:0"; host.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  t.remove();
+  if(!ok && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+}
+function orderDialog(p){
+  document.querySelector("dialog.ord")?.remove();
+  const d = document.createElement("dialog"); d.className = "ord";
+  const pick = (name, title, list) => `<fieldset><legend>${title}</legend>${list.map((v,i) => `<label><input type="radio" name="${name}" value="${v}"${i ? "" : " checked"}><span>${v}</span></label>`).join("")}</fieldset>`;
+  d.innerHTML = `<form method="dialog"><button class="x" aria-label="Закрити">✕</button></form>
+    <b>Ваше замовлення</b>
+    ${p.id === "magnetic" ? pick("fmt", "Формат", ["A4","A5"]) + pick("clr", "Колір", ["чорний","червоний"]) : ""}
+    <p class="msg"></p>
+    <small>Натисніть кнопку: текст скопіюється. Потім вставте його в повідомлення та надішліть.</small>
+    <a class="go" href="${DM}">Скопіювати й відкрити Direct</a>`;
+  const msg = d.querySelector(".msg");
+  const write = () => { const v = n => d.querySelector(`[name=${n}]:checked`)?.value;
+    msg.textContent = `Привіт! Хочу замовити: ${p.name}, ${cost(p)}.` + (v("fmt") ? ` Формат ${v("fmt")}, колір ${v("clr")}.` : "") + " Чи є в наявності?"; };
+  d.onchange = write; write();
+  d.querySelector(".go").addEventListener("click", () => copyText(msg.textContent, d));
+  d.onclick = e => { if(e.target === d) d.close(); };
+  document.body.appendChild(d); d.showModal();
+  addEventListener("hashchange", () => d.remove(), {once:true});
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest(".product a.order, .product .bar a");
+  const p = a && ALL.find(l => l.id === location.hash.slice(1));
+  if(!p) return;
+  e.preventDefault(); e.stopPropagation(); orderDialog(p);
+}, true);
 addEventListener("hashchange", show); show();
 </script>
 </body>

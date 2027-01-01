@@ -193,6 +193,9 @@ dialog.ord::backdrop{background:#000a}
 .ord input:focus-visible+span{outline:2px solid var(--red)}
 .ord .msg{border:1px dashed var(--fg);padding:12px;margin:16px 0 10px;user-select:all}
 .ord small{display:block;margin-top:12px}
+.ord .or{margin:16px 0 10px;text-align:center;border-top:1px solid var(--line);padding-top:12px;font-size:12px}
+.ord .go.ig{background:var(--fg);color:var(--bg)}
+dialog.ord{max-height:calc(100% - 24px);overflow:auto}
 .ord .cp{display:block;width:100%;margin-bottom:10px;padding:14px;background:none;color:var(--fg);border:1px solid var(--fg);font:700 14px monospace;text-transform:uppercase;cursor:pointer}
 .ord .go{display:block;text-align:center;background:var(--red);color:#fff;padding:15px;font-weight:700;text-transform:uppercase}
 </style>
@@ -453,12 +456,16 @@ function orderDialog(p){
     <b>Ваше замовлення</b>
     ${p.id === "magnetic" ? pick("fmt", "Формат", ["A4","A5"]) + pick("clr", "Колір", ["чорний","червоний"]) : ""}
     <p class="msg"></p>
+    <a class="go tg" href="https://t.me/vinylcult">Написати в Telegram</a>
+    <small>Текст уже буде в повідомленні, лишиться надіслати.</small>
+    <div class="or">або в Instagram</div>
     <button type="button" class="cp">1. Скопіювати повідомлення</button>
-    <a class="go" href="${DM}">2. Відкрити Direct</a>
+    <a class="go ig" href="${DM}">2. Відкрити Direct</a>
     <small>У переписці затисніть поле, виберіть «Вставити» та надішліть.</small>`;
   const msg = d.querySelector(".msg");
   const write = () => { const v = n => d.querySelector(`[name=${n}]:checked`)?.value;
-    msg.textContent = `Привіт! Хочу замовити: ${p.name}, ${cost(p)}.` + (v("fmt") ? ` Формат ${v("fmt")}, колір ${v("clr")}.` : "") + " Чи є в наявності?"; };
+    msg.textContent = `Привіт! Хочу замовити: ${p.name}, ${cost(p)}.` + (v("fmt") ? ` Формат ${v("fmt")}, колір ${v("clr")}.` : "") + " Чи є в наявності?";
+    d.querySelector(".tg").href = "https://t.me/vinylcult?text=" + encodeURIComponent(msg.textContent); };
   const cp = d.querySelector(".cp");
   d.onchange = () => { write(); cp.textContent = "1. Скопіювати повідомлення"; }; write();
   cp.onclick = () => { copyText(msg.textContent, d); cp.textContent = "✓ Скопійовано"; };

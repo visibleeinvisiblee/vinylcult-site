@@ -291,7 +291,7 @@ function show(){
   app.innerHTML = CATS.some(c => c[0] === h) ? shopPage(h)
     : h === "about" ? aboutPage()
     : `<main><div class="intro"><p>Предмети інтер’єру, світло та речі з власною історією.</p><span class="eyebrow">неофутуризм × лофт × апсайклінг</span></div>
-        <img class="banner" src="photos/banner.jpg" alt="Полиці VINYLCULT з вінілом">
+        <img class="banner" src="photos/banner.jpg?v=2" alt="Полиці VINYLCULT з вінілом">
         <div class="tostore"><a href="#shop">Магазин →</a></div>
         <div class="grid">${POPULAR.map(id => ALL.find(l => l.id === id)).map(card).join("")}</div>
         <div class="tostore"><a href="#shop">Весь асортимент →</a></div></main>`;
@@ -415,7 +415,7 @@ function product(p){
       ${p.extra ? `<p>${p.extra}</p>` : ""}
       ${!p.cat && p.id !== "cult1" ? `<p class="patina">* можливі дрібні сліди часу (подряпинки на платівках), які підкреслюють автентичність виробу.</p>` : ""}
       <section class="ship"><h4>Відправка</h4><p>Нова пошта: накладний платіж або повна передплата.</p><p>Також відправляємо за кордон.</p><p>Зверніть увагу: податки та відповідні мита оплачує покупець.</p></section>
-      <a class="order" href="${DM}">Замовити в Direct</a></div>
+      <a class="order" href="${DM}">Замовити</a></div>
     <div class="bar"><span><b>${p.name}</b><br>${cost(p)}</span><a href="${DM}">Замовити</a></div></main>`;
   initSlides(p);
   initSwitch();

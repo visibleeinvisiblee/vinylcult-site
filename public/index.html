@@ -180,6 +180,7 @@ body:has(.bar) footer{padding-bottom:120px}}
 .slides.swipe{touch-action:pan-y;cursor:grab;user-select:none}
 .slides.swipe:active{cursor:grabbing}
 @media(max-width:760px){main.product{grid-template-columns:minmax(0,1fr)}.product>.gallery{display:contents}.gallery>*{order:2;min-width:0}#slides,#dots{order:0}.product>.back{order:-1}.product>.info{order:1;margin-bottom:12px}}
+.readmore{border-top:1px solid var(--fg);margin-top:32px}
 dialog.ord{margin:auto;width:min(420px,calc(100% - 32px));box-sizing:border-box;padding:24px;background:var(--bg);color:var(--fg);border:1px solid var(--fg);font:14px/1.6 monospace}
 dialog.ord::backdrop{background:#000a}
 .ord form{float:right;margin:-10px -10px 0 0}
@@ -207,7 +208,7 @@ dialog.ord{max-height:calc(100% - 24px);overflow:auto}
   <nav><a href="https://instagram.com/vinyl_cult">Instagram</a><a href="https://www.threads.com/@vinyl_cult">Threads</a><button id="theme" type="button" role="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></nav>
 </header>
 <div id="app"></div>
-<footer><span>© 2025 VINYLCULT</span><a href="#about">Про нас</a><a href="#shop">Магазин</a><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
+<footer><span>© 2025 VINYLCULT</span><a href="#about">Про нас</a><a href="#shop">Магазин</a><a href="/articles/">Статті</a><a href="https://ig.me/m/vinyl_cult">Написати в Direct →</a></footer>
 </div>
 <script>
 /* ===== ТУТ РЕДАГУЮТЬСЯ ТОВАРИ =====
@@ -294,7 +295,8 @@ function show(){
         <img class="banner" src="photos/banner.jpg?v=2" alt="Полиці VINYLCULT з вінілом">
         <div class="tostore"><a href="#shop">Магазин →</a></div>
         <div class="grid">${POPULAR.map(id => ALL.find(l => l.id === id)).map(card).join("")}</div>
-        <div class="tostore"><a href="#shop">Весь асортимент →</a></div></main>`;
+        <div class="tostore"><a href="#shop">Весь асортимент →</a></div>
+        <div class="intro readmore"><p>Про вініл, музику й дизайн.</p><a class="link" href="/articles/">Читати статті →</a></div></main>`;
   initCards();
   scrollTo(0,0);
 }
